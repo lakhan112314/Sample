@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Bite - Food Delivery</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f8f8f8;color:#222}
+header{background:white;padding:16px 6%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000d}
+.logo{font-size:27px;font-weight:900;color:#e23744}
+.logo span{color:#222}
+nav{display:flex;gap:22px}
+nav a{color:#333;text-decoration:none;font-weight:600;cursor:pointer}
+nav a:hover{color:#e23744}
+button{border:0;cursor:pointer;font-weight:bold}
+.wrap{max-width:1150px;margin:auto;padding:25px 18px}
+.hero{background:linear-gradient(110deg,#2b1717,#6b2228);color:white;border-radius:20px;padding:45px 35px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:12px 0}
+.hero p{color:#f1dada}
+.hero .emoji{font-size:100px}
+.red{background:#e23744;color:white;padding:13px 22px;border-radius:9px;margin-top:20px}
+.search{display:flex;background:white;border:1px solid #eee;border-radius:12px;padding:14px;margin:25px 0;gap:10px}
+.search input{border:0;outline:0;width:100%;font-size:16px}
+h2{font-size:24px;margin:25px 0 15px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.category{background:white;border-radius:13px;padding:17px 8px;text-align:center;cursor:pointer;border:1px solid #eee}
+.category b{display:block;font-size:32px;margin-bottom:8px}
+.category:hover{border-color:#e23744}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 3px 15px #0000000a;cursor:pointer}
+.card img{width:100%;height:185px;object-fit:cover}
+.card-body{padding:14px}
+.card h3{font-size:18px;margin-bottom:7px}
+.card p{font-size:13px;color:#777;margin:7px 0}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:#666;margin-top:12px}
+.rating{background:#16864a;color:white;padding:5px 7px;border-radius:5px;font-size:12px}
+.card-title{display:flex;justify-content:space-between;align-items:center}
+.promo{margin:30px 0;background:#ffe7d9;border-radius:15px;padding:25px;display:flex;justify-content:space-between;align-items:center}
+.promo h2{margin:8px 0}
+.promo span{font-size:65px}
+.page{display:none}
+.page.active{display:block}
+.back{color:#e23744;background:none;margin:12px 0;font-size:15px}
+.restaurant-hero{width:100%;height:230px;object-fit:cover;border-radius:15px}
+.menu-item{background:white;padding:17px;border-radius:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.menu-item p{color:#777;font-size:13px;margin-top:6px}
+.add{background:#fff;color:#16864a;border:1px solid #16864a;padding:9px 20px;border-radius:7px}
+.add:hover{background:#16864a;color:white}
+.cart-row{background:white;padding:15px;border-radius:10px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{background:#eee;padding:7px 11px;border-radius:5px}
+.bill{background:white;padding:20px;border-radius:12px;margin-top:20px}
+.bill div{display:flex;justify-content:space-between;margin:13px 0}
+.total{font-size:19px;font-weight:bold;border-top:1px solid #eee;padding-top:15px}
+input,textarea,select{font-family:inherit}
+.form-input{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;margin:8px 0 14px;font-size:15px}
+.empty{text-align:center;padding:50px 15px;color:#777;background:white;border-radius:12px}
+.order-card{background:white;border-radius:12px;padding:18px;margin:12px 0}
+footer{text-align:center;padding:30px;color:#888;font-size:13px;margin-top:35px}
+.bottom-nav{display:none}
+
+@media(max-width:700px){
+ header{padding:14px 17px}
+ nav{gap:12px}
+ nav a{font-size:12px}
+ .hero{padding:30px 20px}
+ .hero .emoji{font-size:65px}
+ .categories{grid-template-columns:repeat(3,1fr)}
+ .grid{grid-template-columns:1fr}
+ .card img{height:200px}
+ .promo span{font-size:45px}
+ .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;justify-content:space-around;padding:12px 5px;box-shadow:0 -2px 15px #00000012;z-index:20}
+ .bottom-nav button{background:none;color:#555;font-size:12px}
+ .bottom-nav button span{display:block;font-size:20px;margin-bottom:3px}
+ body{padding-bottom:60px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">royal<span>bite.</span></div>
+ <nav>
+  <a onclick="showPage('home')">Home</a>
+  <a onclick="showPage('orders')">My Orders</a>
+  <a onclick="showPage('cart')">Cart 🛒 <span id="cartCount">0</span></a>
+ </nav>
+</header>
+
+<main class="wrap">
+
+<!-- HOME PAGE -->
+<section id="home" class="page active">
+
+ <div class="hero">
+  <div>
+   <small>GOOD FOOD. GOOD MOOD.</small>
+   <h1>Delicious food,<br>delivered to you.</h1>
+   <p>Discover the best restaurants around you.</p>
+   <button class="red" onclick="document.getElementById('restaurants').scrollIntoView()">Explore Food</button>
+  </div>
+  <div class="emoji">🍔</div>
+ </div>
+
+ <div class="search">
+  🔍 <input id="searchInput" placeholder="Search restaurants or food..." oninput="searchRestaurants()">
+ </div>
+
+ <h2>What's on your mind?</h2>
+ <div class="categories">
+  <div class="category" onclick="filterFood('Pizza')"><b>🍕</b>Pizza</div>
+  <div class="category" onclick="filterFood('Burger')"><b>🍔</b>Burger</div>
+  <div class="category" onclick="filterFood('Biryani')"><b>🍛</b>Biryani</div>
+  <div class="category" onclick="filterFood('Chinese')"><b>🥡</b>Chinese</div>
+  <div class="category" onclick="filterFood('Dessert')"><b>🍰</b>Dessert</div>
+  <div class="category" onclick="filterFood('Drinks')"><b>🥤</b>Drinks</div>
+ </div>
+
+ <div class="promo">
+  <div>
+   <small>ROYAL BITE SPECIAL</small>
+   <h2>Good food makes<br>every day better.</h2>
+   <p>Order your favourites today!</p>
+  </div>
+  <span>🍟</span>
+ </div>
+
+ <h2 id="restaurants">Popular Restaurants</h2>
+ <div class="grid" id="restaurantList"></div>
+</section>
+
+<!-- RESTAURANT PAGE -->
+<section id="restaurant" class="page">
+ <button class="back" onclick="showPage('home')">← Back to restaurants</button>
+ <div id="restaurantDetails"></div>
+ <h2>Menu</h2>
+ <div id="menuList"></div>
+</section>
+
+<!-- CART PAGE -->
+<section id="cart" class="page">
+ <button class="back" onclick="showPage('home')">← Continue shopping</button>
+ <h2>Your Cart 🛒</h2>
+ <div id="cartItems"></div>
+ <div id="cartBill"></div>
+</section>
+
+<!-- CHECKOUT PAGE -->
+<section id="checkout" class="page">
+ <button class="back" onclick="showPage('cart')">← Back to cart</button>
+ <h2>Delivery Details</h2>
+ <form onsubmit="placeOrder(event)">
+  <label>Full Name</label>
+  <input class="form-input" id="customerName" required placeholder="Enter your name">
+
+  <label>Mobile Number</label>
+  <input class="form-input" id="customerPhone" type="tel" pattern="[0-9]{10}" required placeholder="10 digit mobile number">
+
+  <label>Delivery Address</label>
+  <textarea class="form-input" id="customerAddress" required placeholder="House no, street, area, city"></textarea>
+
+  <label>Payment Method</label>
+  <select class="form-input" id="paymentMethod">
+   <option>Cash on Delivery</option>
+   <option>UPI (Demo)</option>
+  </select>
+
+  <div id="checkoutBill"></div>
+  <button class="red" type="submit" style="width:100%">Place Order</button>
+ </form>
+</section>
+
+<!-- ORDERS PAGE -->
+<section id="orders" class="page">
+ <h2>My Orders</h2>
+ <div id="ordersList"></div>
+</section>
+
+<!-- SUCCESS PAGE -->
+<section id="success" class="page">
+ <div class="empty">
+  <div style="font-size:65px">🎉</div>
+  <h2>Order placed successfully!</h2>
+  <p>Your demo order has been saved.</p>
+  <button class="red" onclick="showPage('orders')">View Orders</button>
+  <button class="red" onclick="showPage('home')">Continue Shopping</button>
+ </div>
+</section>
+
+</main>
+
+<div class="bottom-nav">
+ <button onclick="showPage('home')"><span>🏠</span>Home</button>
+ <button onclick="showPage('orders')"><span>📦</span>Orders</button>
+ <button onclick="showPage('cart')"><span>🛒</span>Cart</button>
+</div>
+
+<footer>
+ Royal Bite © 2026 · Made with ❤️ for food lovers
+</footer>
+
+<script>
+const restaurants = [
+ {
+  id:"burger",
+  name:"The Burger Club",
+  cuisine:"Burgers, American, Fast Food",
+  rating:"4.5",
+  time:"25–30 min",
+  price:120,
+  image:"https://images.unsplash.com/photo-1550547660-d9450f859349?w=900",
+  menu:[
+   {name:"Classic Veg Burger",price:99,desc:"Fresh vegetables and creamy sauce"},
+   {name:"Cheese Burger",price:129,desc:"Loaded with cheese"},
+   {name:"Double Patty Burger",price:179,desc:"Two delicious patties"},
+   {name:"French Fries",price:79,desc:"Crispy golden fries"},
+   {name:"Cold Drink",price:49,desc:"Chilled soft drink"}
+  ]
+ },
+ {
+  id:"spice",
+  name:"Spice Route",
+  cuisine:"Biryani, North Indian, Mughlai",
+  rating:"4.7",
+  time:"30–35 min",
+  price:180,
+  image:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900",
+  menu:[
+   {name:"Veg Biryani",price:149,desc:"Aromatic rice with vegetables"},
+   {name:"Paneer Biryani",price:179,desc:"Paneer and fragrant rice"},
+   {name:"Dal Makhani",price:159,desc:"Creamy black lentils"},
+   {name:"Butter Naan",price:45,desc:"Soft butter naan"},
+   {name:"Paneer Tikka",price:199,desc:"Spiced grilled paneer"}
+  ]
+ },
+ {
+  id:"pizza",
+  name:"Napoli Pizzeria",
+  cuisine:"Pizza, Italian, Pasta",
+  rating:"4.6",
+  time:"20–30 min",
+  price:200,
+  image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900",
+  menu:[
+   {name:"Margherita Pizza",price:199,desc:"Classic cheese pizza"},
+   {name:"Farmhouse Pizza",price:249,desc:"Loaded with vegetables"},
+   {name:"Paneer Pizza",price:269,desc:"Paneer with cheese"},
+   {name:"White Sauce Pasta",price:179,desc:"Creamy Italian pasta"},
+   {name:"Garlic Bread",price:99,desc:"Toasted garlic bread"}
+  ]
+ },
+ {
+  id:"wok",
+  name:"Wok & Roll",
+  cuisine:"Chinese, Noodles, Asian",
+  rating:"4.4",
+  time:"25–35 min",
+  price:150,
+  image:"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=900",
+  menu:[
+   {name:"Veg Hakka Noodles",price:129,desc:"Stir fried noodles"},
+   {name:"Veg Fried Rice",price:139,desc:"Chinese style rice"},
+   {name:"Chilli Paneer",price:189,desc:"Spicy paneer"},
+   {name:"Spring Rolls",price:99,desc:"Crispy vegetable rolls"},
+   {name:"Manchurian",price:149,desc:"Veg manchurian"}
+  ]
+ }
+];
+
+let cart = JSON.parse(localStorage.getItem("royalCart") || "[]");
+let selectedRestaurant = null;
+
+function saveCart(){
+ localStorage.setItem("royalCart",JSON.stringify(cart));
+ updateCartCount();
+}
+
+function updateCartCount(){
+ document.getElementById("cartCount").textContent =
+ cart.reduce((sum,item)=>sum+item.qty,0);
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ if(id==="cart") renderCart();
+ if(id==="orders") renderOrders();
+ if(id==="checkout") renderCheckout();
+
+ window.scrollTo(0,0);
+}
+
+function renderRestaurants(list=restaurants){
+ const box=document.getElementById("restaurantList");
+ box.innerHTML="";
+
+ if(!list.length){
+  box.innerHTML='<div class="empty">No restaurants found.</div>';
+  return;
+ }
+
+ list.forEach(r=>{
+  box.innerHTML+=`
+   <div class="card" onclick="openRestaurant('${r.id}')">
+    <img src="${r.image}" alt="${r.name}">
+    <div class="card-body">
+     <div class="card-title">
+      <h3>${r.name}</h3>
+      <span class="rating">★ ${r.rating}</span>
+     </div>
+     <p>${r.cuisine}</p>
+     <div class="meta">
+      <span>⏱ ${r.time}</span>
+      <span>₹${r.price} for one</span>
+     </div>
+    </div>
+   </div>`;
+ });
+}
+
+function openRestaurant(id){
+ selectedRestaurant=restaurants.find(r=>r.id===id);
+ if(!selectedRestaurant)return;
+
+ document.getElementById("restaurantDetails").innerHTML=`
+  <img class="restaurant-hero" src="${selectedRestaurant.image}" alt="${selectedRestaurant.name}">
+  <h1 style="margin-top:15px">${selectedRestaurant.name}</h1>
+  <p style="color:#777;margin:10px 0">${selectedRestaurant.cuisine}</p>
+  <p>⭐ ${selectedRestaurant.rating} &nbsp; · &nbsp; ⏱ ${selectedRestaurant.time}</p>`;
+
+ const menu=document.getElementById("menuList");
+ menu.innerHTML="";
+
+ selectedRestaurant.menu.forEach((item,index)=>{
+  menu.innerHTML+=`
+   <div class="menu-item">
+    <div>
+     <h3>${item.name}</h3>
+     <b>₹${item.price}</b>
+     <p>${item.desc}</p>
+    </div>
+    <button class="add" onclick="addToCart('${id}',${index})">ADD +</button>
+   </div>`;
+ });
+
+ showPage("restaurant");
+}
+
+function addToCart(rid,index){
+ const restaurant=restaurants.find(r=>r.id===rid);
+ const food=restaurant.menu[index];
+ const key=rid+"-"+index;
+
+ const existing=cart.find(x=>x.key===key);
+
+ if(existing){
+  existing.qty++;
+ }else{
+  cart.push({
+   key:key,
+   rid:rid,
+   index:index,
+   name:food.name,
+   price:food.price,
+   qty:1
+  });
+ }
+
+ saveCart();
+ alert(food.name+" added to cart!");
+}
+
+function filterFood(type){
+ const filtered=restaurants.filter(r=>
+  r.cuisine.toLowerCase().includes(type.toLowerCase()) ||
+  r.menu.some(m=>m.name.toLowerCase().includes(type.toLowerCase()))
+ );
+ renderRestaurants(filtered);
+ document.getElementById("restaurants").scrollIntoView();
+}
+
+function searchRestaurants(){
+ const value=document.getElementById("searchInput").value.toLowerCase();
+ const filtered=restaurants.filter(r=>
+  r.name.toLowerCase().includes(value) ||
+  r.cuisine.toLowerCase().includes(value) ||
+  r.menu.some(m=>m.name.toLowerCase().includes(value))
+ );
+ renderRestaurants(filtered);
+}
+
+function changeQty(key,change){
+ const item=cart.find(x=>x.key===key);
+ if(!item)return;
+
+ item.qty+=change;
+
+ if(item.qty<=0){
+  cart=cart.filter(x=>x.key!==key);
+ }
+
+ saveCart();
+ renderCart();
+}
+
+function calculateBill(){
+ const subtotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+ const delivery=cart.length?25:0;
+ const platform=cart.length?5:0;
+
+ return {
+  subtotal,
+  delivery,
+  platform,
+  total:subtotal+delivery+platform
+ };
+}
+
+function billHTML(){
+ const b=calculateBill();
+
+ return `
+  <div class="bill">
+   <h3>Bill Details</h3>
+   <div><span>Item total</span><b>₹${b.subtotal}</b></div>
+   <div><span>Delivery fee</span><b>₹${b.delivery}</b></div>
+   <div><span>Platform fee</span><b>₹${b.platform}</b></div>
+   <div class="total"><span>To Pay</span><span>₹${b.total}</span></div>
+  </div>`;
+}
+
+function renderCart(){
+ const box=document.getElementById("cartItems");
+ const bill=document.getElementById("cartBill");
+
+ if(!cart.length){
+  box.innerHTML='<div class="empty"><div style="font-size:55px">🛒</div><h3>Your cart is empty</h3><p>Add some delicious food!</p><button class="red" onclick="showPage(\'home\')">Explore Restaurants</button></div>';
+  bill.innerHTML="";
+  return;
+ }
+
+ box.innerHTML="";
+
+ cart.forEach(item=>{
+  box.innerHTML+=`
+   <div class="cart-row">
+    <div>
+     <h3>${item.name}</h3>
+     <p>₹${item.price} each</p>
+    </div>
+    <div class="qty">
+     <button onclick="changeQty('${item.key}',-1)">−</button>
+     <b>${item.qty}</b>
+     <button onclick="changeQty('${item.key}',1)">+</button>
+    </div>
+    <b>₹${item.price*item.qty}</b>
+   </div>`;
+ });
+
+ bill.innerHTML=billHTML()+
+ `<button class="red" style="width:100%" onclick="showPage('checkout')">Proceed to Checkout →</button>`;
+}
+
+function renderCheckout(){
+ document.getElementById("checkoutBill").innerHTML=billHTML();
+}
+
+function placeOrder(event){
+ event.preventDefault();
+
+ if(!cart.length){
+  alert("Your cart is empty!");
+  showPage("home");
+  return;
+ }
+
+ const b=calculateBill();
+
+ const order={
+  id:"RB"+Date.now(),
+  date:new Date().toLocaleString(),
+  customer:document.getElementById("customerName").value,
+  phone:document.getElementById("customerPhone").value,
+  address:document.getElementById("customerAddress").value,
+  payment:document.getElementById("paymentMethod").value,
+  items:[...cart],
+  total:b.total,
+  status:"Order Placed"
+ };
+
+ let orders=JSON.parse(localStorage.getItem("royalOrders")||"[]");
+ orders.unshift(order);
+ localStorage.setItem("royalOrders",JSON.stringify(orders));
+
+ cart=[];
+ saveCart();
+
+ document.querySelector("#checkout form").reset();
+ showPage("success");
+}
+
+function renderOrders(){
+ const orders=JSON.parse(localStorage.getItem("royalOrders")||"[]");
+ const box=document.getElementById("ordersList");
+
+ if(!orders.length){
+  box.innerHTML='<div class="empty"><div style="font-size:55px">📦</div><h3>No orders yet</h3><p>Your orders will appear here.</p><button class="red" onclick="showPage(\'home\')">Order Food</button></div>';
+  return;
+ }
+
+ box.innerHTML=orders.map(order=>`
+  <div class="order-card">
+   <div style="display:flex;justify-content:space-between;gap:10px">
+    <b>${order.id}</b>
+    <span class="rating">${order.status}</span>
+   </div>
+   <p style="color:#777;margin:10px 0">${order.date}</p>
+   <hr style="border:0;border-top:1px solid #eee;margin:12px 0">
+   ${order.items.map(item=>`
+    <p style="margin:7px 0">${item.name} × ${item.qty} — ₹${item.price*item.qty}</p>
+   `).join("")}
+   <div style="display:flex;justify-content:space-between;margin-top:15px">
+    <b>Total Paid / Payable</b><b>₹${order.total}</b>
+   </div>
+   <p style="font-size:12px;color:#777;margin-top:10px">Payment: ${order.payment}</p>
+   <p style="font-size:12px;color:#777">Delivery: ${order.address}</p>
+  </div>
+ `).join("");
+}
+
+renderRestaurants();
+updateCartCount();
+</script>
+
+</body>
+</html>
