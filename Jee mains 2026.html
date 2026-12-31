@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JEE Main 2026 chapter-wise questions</title>
+<style>
+:root{--bg:#f3f6fb;--fg:#14213d;--bar:#2a5bd7;--line:#cdd7ea;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10182b;--fg:#e8eefc;--bar:#7aa2ff;--line:#2c3a5c;color-scheme:dark}}
+body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+button,input{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button[aria-pressed=true]{background:var(--bar);color:var(--bg)}
+input{width:100%;box-sizing:border-box;margin:12px 0}
+li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+ol{list-style:none;padding:0}a{color:inherit}i{grid-column:1/-1;height:6px;background:var(--bar)}
+</style></head><body>
+<h1>JEE Main 2026: questions per chapter</h1>
+<p>Paper 1, all 19 shifts of January and April combined. Click a chapter name to see its questions. Source: PrepWiser (updated 24 Dec 2026).</p>
+<nav id="tabs"></nav><input id="q" placeholder="Search chapters" aria-label="Search chapters"><p id="sum"></p><ol id="list"></ol>
+<script>
+const D={
+Physics:"Ray Optics:33;Rotational Motion:26;Units, Dimensions & Errors:25;Current Electricity:24;Wave Optics:24;Electrostatics II: Potential & Capacitance:23;Moving Charges & Magnetism:21;Semiconductors & Electronic Devices:21;Electromagnetic Induction:19;Thermodynamics:19;Electromagnetic Waves:18;Dual Nature of Radiation & Matter:16;Electrostatics I: Charges, Field & Gauss's Law:16;Elasticity:15;Fluid Mechanics:13;Kinetic Theory of Gases:13;Nuclear Physics:13;Simple Harmonic Motion:13;Work, Energy & Power:12;Atomic Physics:11;Alternating Current:10;Gravitation:10;Experimental Skills:9;Newton's Laws of Motion:9;Projectile Motion & Relative Motion:9;Rectilinear Motion:8;Mechanical Waves:7;Surface Tension:7;Circular Motion:6;Thermometry & Calorimetry:6;Centre of Mass & Linear Momentum:5;Friction:4;Magnetism & Matter:4;Collision:2;Sound Waves:2;Heat Transfer:1;Vectors:1",
+Chemistry:"Coordination Compounds:36;Amines & Diazonium Salts:27;Chemical Kinetics:27;General Organic Chemistry (GOC):27;Atomic Structure:26;Mole Concept & Stoichiometry:24;Chemical Bonding & Molecular Structure:23;Chemical Thermodynamics:22;Solutions & Colligative Properties:22;Carbohydrates & Biomolecules:21;d & f Block Elements:21;Electrochemistry:21;Aldehydes & Ketones:21;Purification & Characterisation of Organic Compounds:21;Periodic Table & Periodicity:18;Chemical Equilibrium:14;Ionic Equilibrium:14;Halogen Derivatives: Haloalkanes & Haloarenes:13;p-Block Elements: Part II (Group 15-18):11;Alcohols, Phenols & Ethers:10;Hydrocarbons: Alkanes:9;p-Block Elements: Part I (Group 13 & 14):8;Redox Reactions:8;Hydrocarbons: Alkenes & Alkynes:7;Practical Organic Chemistry:7;Qualitative Analysis: Salt Analysis:7;Hydrocarbons: Aromatic (Arenes):6;Carboxylic Acids & Their Derivatives:4",
+Maths:"Sequences & Series:33;Three Dimensional Geometry:32;Definite Integration:31;Vectors:24;Permutations & Combinations:22;Differential Equations:22;Quadratic Equations & Polynomial Inequalities:21;Relations & Functions (Basic):21;Determinants:20;Area Under Curves:19;Complex Numbers:19;Binomial Theorem:17;Circles:15;Ellipse:15;Statistics:15;Straight Lines:14;Trigonometric Ratios & Identities:14;Matrices:13;Parabola:13;Hyperbola:12;Continuity & Differentiability:10;Inverse Trigonometric Functions:10;Probability: Advanced:10;Applications of Derivatives:9;Limits:9;Probability: Basic:9;Functions (Advanced):8;Indefinite Integration:7;Trigonometric Equations:6;Differentiation:3;Sets:2"};
+let s="Physics";
+const rows=()=>D[s].split(";").map(x=>{const k=x.lastIndexOf(":");return[x.slice(0,k),+x.slice(k+1)]});
+const slug=n=>s=="Physics"&&n=="Vectors"?"vectors-physics":n.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function draw(){
+ const r=rows(),max=r[0][1],f=r.filter(x=>x[0].toLowerCase().includes(q.value.toLowerCase()));
+ sum.textContent=`${s}: ${r.reduce((a,x)=>a+x[1],0)} questions, ${r.length} chapters`;
+ list.innerHTML=f.map(([n,c])=>`<li><a href="https://prepwiser.in/pyq-pdfs/jee-main/${slug(n)}/" target="_blank" rel="noopener">${n}</a><b>${c}</b><i style="width:${c/max*100}%"></i></li>`).join("")||"<li>No chapter found. Try another name.</li>";
+ for(const b of tabs.children)b.setAttribute("aria-pressed",b.textContent==s);
+}
+for(const k in D){const b=document.createElement("button");b.textContent=k;b.onclick=()=>{s=k;draw()};tabs.append(b," ")}
+q.oninput=draw;draw();
+</script></body></html>
